@@ -44,8 +44,8 @@ static void selectq(void){
  unsigned last=a;
  if((b&(1u<<16)) && (b&(1u<<31)) && (c&(1u<<11)) && (_xgetbv(0)&0xe6)==0xe6){qkernel=rows512;qname="AVX512-VNNI";}
  if(last && __get_cpuid_count(7,1,&a,&b,&c,&d) && (a&16)){qkernel=rowsV;qname="AVX-VNNI";}
- if(getenv("SALT_AVX2")){qkernel=rows2;qname="AVX2";}
- fprintf(stderr,"SALT matrix path %s\n",qname);
+ if(getenv("NOVAASR_AVX2")){qkernel=rows2;qname="AVX2";}
+ fprintf(stderr,"NovaASR matrix path %s\n",qname);
 }
 // The encoder uses the first MAXT*DIM floats in z. Use the tail only
 // while encoding. Decoder KV owns that same region during generation.

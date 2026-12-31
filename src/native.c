@@ -1,4 +1,4 @@
-#define main salt_cli
+#define main novaasr_cli
 #include "engine.h"
 #undef main
 #include "model.h"
@@ -99,7 +99,7 @@ static U halfbuf(U n){return reserve(n*halfbytes);}
 static U upload(const void *a,U len){U p=reserve(len);sendbuf(p,a,len);return p;}
 static void embed9(void);
 static void allocate(void){
- if(fn_batch_limit(ON_GPU)!=MAXB)fail("SALT batch bound mismatch");
+ if(fn_batch_limit(ON_GPU)!=MAXB)fail("NovaASR batch bound mismatch");
  init_device();weights=upload_weights();
  #ifdef REFERENCE
  word=(U)(model+BASEMEM);
@@ -129,7 +129,7 @@ static void allocate(void){
  U regions[6]={wide,wide,packed,packed,x,z};
  if(!ON_GPU && (fn_cache_offset10(2,capacity,1)>n*4*halfbytes ||
     fn_cache_offset10(2,capacity,0)>n*3*halfbytes ||
-    fn_cache_offset10(1,capacity,0)>n*2*halfbytes))fail("Invalid SALT decoder workspace");
+    fn_cache_offset10(1,capacity,0)>n*2*halfbytes))fail("Invalid NovaASR decoder workspace");
  for(int i=0;i<6;i++){
   kv[i]=reserve((U)capacity*MAXT*(ON_GPU?DIM*4:16*68));
   cache[i]=ON_GPU?halfbuf(capacity*STEPS*DIM*2):regions[i]+fn_cache_offset10(i<4?i%2:0,capacity,i<2);
@@ -137,7 +137,7 @@ static void allocate(void){
  logits=ON_GPU?halfbuf(2*MAXB*VOC):wide;mx=reserve(4*MAXB*128);mass=reserve(2*MAXB*128);argmax=reserve(4*MAXB*128);
  tokens=reserve(64*STEPS*4);state=reserve(68*4);trace=reserve(64*STEPS*sizeof(Trace));lengths=reserve(MAXB*4);logs=reserve(MAXB*4);ns=reserve(MAXB*4);lanes=reserve(2*MAXB*4);
  ne=fn_schedule(0,AR(enc,96));nd=fn_schedule(1,AR(dec,96));
- if(ne!=51||nd!=69)fail("SALT schedule mismatch");syncgpu();
+ if(ne!=51||nd!=69)fail("NovaASR schedule mismatch");syncgpu();
 }
 static void mm(U a,U b,U c,int m,int n,int k,int reps,int pv){
  int tile=(m<=64&&n<4096&&!pv)?16:64;
@@ -168,7 +168,7 @@ static void common(int op,int l,int r,int text){
 #endif
   mul(z,W(text?dexpand[l]:eup[l]),wide,r,4*DIM,DIM);
   finish_op(wide,text?dexpandb[l]:eupb[l],0,r,4*DIM,1);return;
- default:fail("Invalid SALT operation");
+ default:fail("Invalid NovaASR operation");
  }
  GO(layernorm,r,x,W(w),W(b),z);
 }
@@ -411,7 +411,7 @@ static void infer(Segment **seg,int n,int samples,Stats *st){
   if(!static_lanes&&counters[1]!=n-b){
    U finished[64],active[64];for(int j=0;j<n;j++)finished[j]=len[j]>=0;
    b=fn_compact(AR(finished,n),AR(active,n));
-   if(b!=n-counters[1])fail("SALT compaction mismatch");
+   if(b!=n-counters[1])fail("NovaASR compaction mismatch");
    for(int j=0;j<b;j++)ids[j]=active[j];
    sendbuf(lanes,ids,b*4);
   }
@@ -510,7 +510,7 @@ static void select_pair(Segment *r,Segment *u,Segment *v,int bed){
    }
 }
 
-// SALT scheduling for batches of independent utterances. Frames in
+// NovaASR scheduling for batches of independent utterances. Frames in
 // the split planner are local. Decoder start/end addresses are global.
 typedef struct {
  short *audio;
@@ -531,7 +531,7 @@ static void plan15(Clip *c){
  U *ends=mem(cap*sizeof(U)),*order=mem(cap*sizeof(U));
  int count=fn_plan(AR(c->energy,n),upper*3/5,upper,AR(ends,cap),AR(order,cap));
  c->count=order[count];
- if(c->count>=cap)fail("Invalid SALT plan");
+ if(c->count>=cap)fail("Invalid NovaASR plan");
  c->segments=mem(c->count*sizeof(Segment));
  for(int j=0;j<c->count;j++){
   Segment *s=c->segments+j;

@@ -1,4 +1,4 @@
-// SALT CPU matrix worker, row-major A x B, with B either transposed or contiguous.
+// NovaASR CPU matrix worker, row-major A x B, with B either transposed or contiguous.
 // Accumulate 6 by 16 outputs, strip-mine K and reuse each packed B panel.
 typedef struct {int m,n,k,trans;const float *a,*b;float *c;} PanelJob;
 static void mat_columns(void *ptr,U first,U last,int thread){

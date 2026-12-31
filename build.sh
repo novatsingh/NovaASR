@@ -2,11 +2,6 @@
 set -eu
 cd "$(dirname "$0")"
 mkdir -p build
-if [ -n "${SALTC:-}" ]; then
- python3 "$SALTC" check src/asr.salt
- python3 "$SALTC" emit src/asr.salt >build/engine.h
- cmp build/engine.h src/engine.h
-fi
 flags="-std=gnu11 -O3 -mavx2 -mfma -mf16c -ffast-math -fno-strict-aliasing"
 case "${1:-cpu}" in
  cpu) cc $flags -DPORTABLE -DBUILTIN_BLAS -DREFERENCE src/main.c src/audio.c -o build/novaasr -lm -pthread ;;

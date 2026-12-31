@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np, soundfile as sf, soxr, pyarrow.parquet as pq
 root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root/'leaderboard'/'novaasr'))
-from salt_runtime import Engine
+from novaasr_runtime import Engine
 from normalizer import EnglishTextNormalizer, eval_utils, voice_arena_entity
 norm=EnglishTextNormalizer()
 def decode(src):

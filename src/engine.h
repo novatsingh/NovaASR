@@ -33,7 +33,7 @@
 #include <cpuid.h>
 /* AVX512BW is a target prerequisite here. Query optional subextensions
    directly so a freestanding compiler runtime need not supply cpu_model. */
-static inline bool salt_ext(unsigned bit){
+static inline bool novaasr_ext(unsigned bit){
     unsigned a,b,c,d;
     return __get_cpuid_count(7,0,&a,&b,&c,&d) && ((c>>bit)&1);
 }
@@ -72,9 +72,9 @@ static D input(U i){
     size_t n=(size_t)st.st_size;
     const unsigned char *p=(const unsigned char*)"";
     if(n){
-#if defined(SALT_POPULATE) && defined(MAP_POPULATE)
+#if defined(NOVAASR_POPULATE) && defined(MAP_POPULATE)
         p=mmap(NULL,n,PROT_READ,MAP_PRIVATE|MAP_POPULATE,fd,0);
-#elif defined(__linux__) && defined(MAP_POPULATE) && defined(SALT_SHORT_LINEAR) && !defined(SALT_NO_POPULATE)
+#elif defined(__linux__) && defined(MAP_POPULATE) && defined(NOVAASR_SHORT_LINEAR) && !defined(NOVAASR_NO_POPULATE)
         /* Modest sequential windows only. Avoid faulting in large files eagerly. */
         int flags=MAP_PRIVATE;
         if(n>=262144 && n<4194304)flags|=MAP_POPULATE;
@@ -84,7 +84,7 @@ static D input(U i){
         p=mmap(NULL,n,PROT_READ,MAP_PRIVATE,fd,0);
 #endif
         if(p==MAP_FAILED)fail("map failed");
-#if defined(__linux__) && defined(MADV_SEQUENTIAL) && defined(SALT_LINEAR) && !defined(SALT_NO_HINT)
+#if defined(__linux__) && defined(MADV_SEQUENTIAL) && defined(NOVAASR_LINEAR) && !defined(NOVAASR_NO_HINT)
         if(n>=4194304)(void)madvise((void *)p,n,MADV_SEQUENTIAL);
 #endif
     }
@@ -218,7 +218,7 @@ static void batch(D data,D cuts,U *out,bool use_hist){
 typedef struct {U *p,n;} Array;
 static Array make_array(Array *slot,U n,U value){
     if(n>33554432 || n>SIZE_MAX/sizeof(U))fail("array too large");
-#ifdef SALT_NO_REUSE
+#ifdef NOVAASR_NO_REUSE
     free(slot->p);slot->p=NULL;slot->n=0;
 #endif
     if(n>slot->n || (slot->n>131072 && n<slot->n/8)){
@@ -249,7 +249,7 @@ typedef struct {
 } Task;
 static void run_task(Task *t){t->fn(t->ctx,t->start,t->stop,t->id);}
 #ifdef _WIN32
-#ifndef SALT_FRESH
+#ifndef NOVAASR_FRESH
 typedef PTP_WORK Thread;
 static void CALLBACK pool_function(PTP_CALLBACK_INSTANCE caller,void *p,PTP_WORK w){run_task(p);}
 static bool spawn(Thread *t,Task *j){
@@ -286,7 +286,7 @@ static int available(void){
 static int workers(U size,U grain){
     if(size<2*grain)return 1;
     int n=available();
-    const char *cfg=getenv("SALT_THREADS");
+    const char *cfg=getenv("NOVAASR_THREADS");
     if(cfg && *cfg){
         char *end;
         long requested=strtol(cfg,&end,10);
@@ -297,7 +297,7 @@ static int workers(U size,U grain){
     return size/grain<(U)n?(int)(size/grain):n;
 }
 static int worker_count(U n,U q){return workers(n,q>=4?1048576:4194304);}
-#if !defined(_WIN32) && !defined(SALT_FRESH)
+#if !defined(_WIN32) && !defined(NOVAASR_FRESH)
 static pthread_mutex_t owner=PTHREAD_MUTEX_INITIALIZER,lock=PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t ready=PTHREAD_COND_INITIALIZER,done=PTHREAD_COND_INITIALIZER;
 static Thread threads[MAX_JOBS];
@@ -631,7 +631,7 @@ static void group_run(D d,U *out,U stride,RangeFn fn){
     for(int k=0;k<n;k++)for(int b=0;b<256;b++)out[b]+=space[k*256+b];
     if(n>4)free(space);
 }
-#if defined(__AVX512BW__) && !defined(SALT_NO_COMPACT)
+#if defined(__AVX512BW__) && !defined(NOVAASR_NO_COMPACT)
 __attribute__((target("avx512vbmi2")))
 static void compact_hist(const unsigned char *p,U n,U *out){
     uint32_t h[4][256]={{0}};
@@ -680,8 +680,8 @@ static void freq_chunk(void *ptr,U start,U end,int worker_id){
                 __m512i probe=_mm512_loadu_si512(p+start+(limit-start-64)*j/12);
                 zeros+=__builtin_popcountll(_mm512_cmpeq_epi8_mask(probe,_mm512_setzero_si512()));
             }
-#ifndef SALT_NO_COMPACT
-            if(zeros>265 && salt_ext(6)){
+#ifndef NOVAASR_NO_COMPACT
+            if(zeros>265 && novaasr_ext(6)){
                 compact_hist(p+start,limit-start,out);start=limit;continue;
             }
 #endif
@@ -862,7 +862,7 @@ static inline U squared(D a,D b){
     /* Each partial covers <= 16384 bytes. Even the horizontal sum fits i32. */
     while(i<a.n){
         U end=i+least(16384,a.n-i);
-#if defined(__AVX512BW__) && !defined(SALT_SCALAR)
+#if defined(__AVX512BW__) && !defined(NOVAASR_SCALAR)
         __m512i s=_mm512_setzero_si512();
         for(;i+32<=end;i+=32){
             __m512i x=_mm512_cvtepu8_epi16(_mm256_loadu_si256((const __m256i*)(a.p+i)));
@@ -871,7 +871,7 @@ static inline U squared(D a,D b){
             s=_mm512_add_epi32(s,_mm512_madd_epi16(z,z));
         }
         sum+=(unsigned)_mm512_reduce_add_epi32(s);
-#elif defined(__AVX2__) && !defined(SALT_SCALAR)
+#elif defined(__AVX2__) && !defined(NOVAASR_SCALAR)
         __m256i s=_mm256_setzero_si256();
         for(;i+16<=end;i+=16){
             __m256i x=_mm256_cvtepu8_epi16(_mm_loadu_si128((const __m128i*)(a.p+i)));
@@ -909,7 +909,7 @@ static void classify_rows(D data,D model,Array dst,U rows,U k,U w,RangeFn kernel
 static void print_array(Array a){
     char buf[16384];size_t used=0;
     U i=0;
-#if defined(__AVX512BW__) && !defined(SALT_NO_LABEL_PACK)
+#if defined(__AVX512BW__) && !defined(NOVAASR_NO_LABEL_PACK)
     for(;i+32<=a.n;i+=32){
         __m512i x[4],top=_mm512_setzero_si512();
         for(int k=0;k<4;k++){
@@ -967,7 +967,7 @@ static void balance(RangeFn fn,void *arg,U n,int jobs){
     }
     schedule(consume,&s,jobs,jobs);
 }
-#if defined(__AVX512BW__) && !defined(SALT_SCALAR) && (defined(__GNUC__) || defined(__clang__))
+#if defined(__AVX512BW__) && !defined(NOVAASR_SCALAR) && (defined(__GNUC__) || defined(__clang__))
 typedef struct {Classifier *c;int32_t *bias;unsigned char *packed;U div;} Matrix;
 /* Rows are unsigned. Subtracting 128 from every weight adds a constant
    to every candidate score for this row. This preserves first-minimum ties. */
@@ -980,7 +980,7 @@ static inline __attribute__((always_inline)) void dot_fixed(void *arg,U from,U e
         for(U j=0;j<groups;j++)sums[j]=_mm512_setzero_si512();
         const unsigned char *x=c->data.p+i*c->width;
         U off=0;
-#ifndef SALT_SMALL_MASK
+#ifndef NOVAASR_SMALL_MASK
         if(groups==1)for(;off+256<=c->width;off+=256){
             U live=0;
             for(int lane=0;lane<4;lane++){
@@ -1039,9 +1039,9 @@ static void plan_rows(D data,D model,Array dst,U rows,U k,U w,U div,RangeFn fall
     if(rows>dst.n)fail("index out of range");
     Classifier c={data,model,dst.p,k,w};
     int jobs=workers(rows,most(1,1048576/(w*k)));
-#if defined(__AVX512BW__) && !defined(SALT_SCALAR) && (defined(__GNUC__) || defined(__clang__))
+#if defined(__AVX512BW__) && !defined(NOVAASR_SCALAR) && (defined(__GNUC__) || defined(__clang__))
     /* w <= 8192 bounds the dot product and doubled signed score in int32. */
-    if(k>=8&&k<=128&&w<=8192&&w%4==0&&rows>=128&&salt_ext(11)){
+    if(k>=8&&k<=128&&w<=8192&&w%4==0&&rows>=128&&novaasr_ext(11)){
         int32_t bias[128]={0};
         U groups=(k+15)/16;
         unsigned char *p=bank_alloc(w*16*groups);
@@ -1065,7 +1065,7 @@ static void probe_part(void *arg,U l,U h,int id){
     U sum=0,count=0;
     const unsigned char *p=j->data.p+j->first*4;
     U i=l;
-#if defined(__AVX512BW__) && !defined(SALT_NO_GATHER)
+#if defined(__AVX512BW__) && !defined(NOVAASR_NO_GATHER)
     __m512i bound=_mm512_set1_epi32((int)j->flags.n);
     __m512i totals=_mm512_setzero_si512();
     for(;i+16<=h;i+=16){
@@ -1169,7 +1169,7 @@ static int32_t dot_simd(const unsigned char *a,const unsigned char *b,U n){
 static U signed_dot(D x,D model,U start,U n){
     if(n>x.n||start>model.n||n>model.n-start)fail("index out of range");
 #if defined(__AVX512BW__)
-    if(salt_ext(11))return (U)dot_simd(x.p,model.p+start,n);
+    if(novaasr_ext(11))return (U)dot_simd(x.p,model.p+start,n);
 #endif
     int32_t v=0;
     for(U i=0;i<n;i++)v+=(int)x.p[i]*((int)model.p[start+i]-128);
@@ -1229,7 +1229,7 @@ static void dot_batch(D data,D model,Array out,U n,U w,U k,RangeFn work){
     if(n>data.n/w||n>out.n||k>model.n/w)fail("index out of range");
     unsigned char *p=NULL;
 #if defined(__AVX512BW__)
-    if(n>=64&&salt_ext(11)){
+    if(n>=64&&novaasr_ext(11)){
         U groups=(k+15)/16;
         p=bank_alloc(w*16*groups);
         if(p)memset(p,0,w*16*groups);
@@ -1250,7 +1250,7 @@ static U weighted_sum(Array a,D m,U start,U width) {
         __m512i x0=_mm512_loadu_si512(a.p),x1=_mm512_loadu_si512(a.p+8);
         __m512i x2=_mm512_loadu_si512(a.p+16),x3=_mm512_loadu_si512(a.p+24);
         __m512i big=_mm512_or_si512(_mm512_or_si512(x0,x1),_mm512_or_si512(x2,x3));
-#ifndef SALT_NO_PAIRED_DOT
+#ifndef NOVAASR_NO_PAIRED_DOT
         if(!_mm512_cmpgt_epu64_mask(big,_mm512_set1_epi64(32767))){
             __m512i v=_mm512_castsi128_si512(_mm512_cvtepi64_epi16(x0));
             v=_mm512_inserti32x4(v,_mm512_cvtepi64_epi16(x1),1);
@@ -1288,7 +1288,7 @@ static inline void score_max32(Array a,D model,U off,U n,U bias,U *best,U *winne
         v=_mm512_inserti32x4(v,_mm512_cvtepi64_epi16(x3),3);
         /* In this range every bounded dot plus bias fits without unsigned
            wrap. Reduce four independent candidate scores in parallel. */
-#ifndef SALT_NO_SCORE_GROUP
+#ifndef NOVAASR_NO_SCORE_GROUP
         if(bias>=UINT64_C(134217728) && bias<=UINT64_MAX-UINT64_C(134217728)){
             U c=0;
             for(;c+4<=n;c+=4){
@@ -1341,13 +1341,13 @@ static void rolling_sum(void *v,U i,U h,int id){
     const unsigned char *p=j->data.p;
     if(i<h){
         for(U k=0;k<n-1;k++)s+=p[i+k];
-#if defined(__AVX512BW__) && !defined(SALT_NO_PREFIX)
+#if defined(__AVX512BW__) && !defined(NOVAASR_NO_PREFIX)
         __m512i zero=_mm512_setzero_si512();
         if(j->cut>255*n){j->partial[id][0]=0;return;}
         if(i<h){s+=p[i+n-1];hits+=s>=j->cut;i++;}
         /* 32 simultaneous windows. Prefix arithmetic uses the ring modulo
            2^16. The final sums are exact for widths up to 65535/255. */
-#ifndef SALT_WIDE_PREFIX
+#ifndef NOVAASR_WIDE_PREFIX
         if(n<=257 && i+32<=h){
             __m512i carry=_mm512_set1_epi16((short)s);
             __m512i cut=_mm512_set1_epi16((short)j->cut);
@@ -1445,7 +1445,7 @@ static void prefix_search(void *v,U i,U h,int id){
     __m512i a=_mm512_set1_epi8(key[left]),b=_mm512_set1_epi8(key[right]);
     /* Sampling only selects a filter. Even a lone rare byte requires
        exact verification, including overlapping matches across lanes. */
-#ifndef SALT_NO_RARE
+#ifndef NOVAASR_NO_RARE
     if(rare)for(;i+256<=h;i+=256){
         U m[4];
         for(int r=0;r<4;r++)m[r]=_mm512_cmpeq_epi8_mask(_mm512_loadu_si512(p+i+r*64+left),a);
@@ -1512,7 +1512,7 @@ static void fill_bits(D d,Flags f,U end){
     if(end>d.n/4)fail("index out of range");
     U n=end-1,stride=((f.n+511)/512)*64;
     int jobs=workers(n,most(262144,stride));
-#ifdef SALT_SERIAL_BUILD
+#ifdef NOVAASR_SERIAL_BUILD
     jobs=1;
 #endif
     unsigned char *tmp=NULL;
@@ -1602,7 +1602,7 @@ static void partition_join(void *ctx,U l,U h,int id){
         table[x>>3]|=1u<<(x&7);
     }
     U i=b0;
-#if defined(__AVX512BW__) && !defined(SALT_NO_GATHER)
+#if defined(__AVX512BW__) && !defined(NOVAASR_NO_GATHER)
     /* An intersection is admitted only for domains <= 2^23. Accumulating
        256 keys per lane stays below INT32_MAX. Offset checks precede loads. */
     for(;i+16<=b1;){
@@ -1613,7 +1613,7 @@ static void partition_join(void *ctx,U l,U h,int id){
             __m512i x=_mm512_sub_epi32(keys,_mm512_set1_epi32(l));
             if(_mm512_cmpge_epu32_mask(x,_mm512_set1_epi32(h-l)))goto done;
             __m512i slots=_mm512_srli_epi32(x,5),bits;
-#ifndef SALT_FORCE_GATHER
+#ifndef NOVAASR_FORCE_GATHER
             unsigned first=(unsigned)_mm_cvtsi128_si32(_mm512_castsi512_si128(slots));
             __m512i off=_mm512_sub_epi32(slots,_mm512_set1_epi32(first));
             if(!_mm512_cmpge_epu32_mask(off,_mm512_set1_epi32(16))){
@@ -1642,7 +1642,7 @@ static void intersection(D d,U first,U domain,U *count,U *sum){
     if(first>d.n/4)fail("index out of range");
     if(first){
         D a=sub(d,4,4*first),b=sub(d,4*first,d.n);
-#ifndef SALT_GENERIC_JOIN
+#ifndef NOVAASR_GENERIC_JOIN
 #ifdef __AVX512BW__
         if(a.n<=b.n/16 && sparse_join(a,b,domain,count,sum))return;
 #endif

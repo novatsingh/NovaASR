@@ -31,7 +31,7 @@ if [[ "${BILLABLE:-NO}" == YES ]]; then
   command -v hf >/dev/null
   if [[ -n "$ORG_NAME" ]]; then auth=(--namespace "$ORG_NAME"); fi
 fi
-inject=$(local_script_inject "$here" run_eval.py salt_runtime.py)
+inject=$(local_script_inject "$here" run_eval.py novaasr_runtime.py)
 normalizer=$(local_normalizer_inject --no-same-owner)
 jobs=()
 for cfg in "${DATASET_CONFIGS[@]}"; do

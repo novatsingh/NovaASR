@@ -6,8 +6,8 @@ from threading import BoundedSemaphore
 import os, json, subprocess, struct, hashlib
 here=Path(__file__).resolve().parent
 page=(here/'index.html').read_bytes()
-engine=Path(os.environ.get('SALT_ENGINE',here/'build'/'novaasr')).resolve()
-model=Path(os.environ.get('SALT_MODEL',here/'novaasr-q8.bin')).resolve()
+engine=Path(os.environ.get('NOVAASR_ENGINE',here/'build'/'novaasr')).resolve()
+model=Path(os.environ.get('NOVAASR_MODEL',here/'novaasr-q8.bin')).resolve()
 with model.open('rb') as inp:
     if hashlib.file_digest(inp,'sha256').hexdigest()!='a7547163b706ce8535683efa7ed765bf3013052cfeaee57ed7b609bef9c2bbb3':
         raise RuntimeError('Unexpected checkpoint')

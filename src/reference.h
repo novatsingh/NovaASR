@@ -10,7 +10,7 @@ static void setup11(void){
  }
 }
 #include "cpuvec.h"
-// Independent host operations for validating the same SALT schedules, cache
+// Independent host operations for validating the same NovaASR schedules, cache
 // layout, active lane mapping, model packing and text pipeline on Linux.
 #ifdef BUILTIN_BLAS
 #include "matrix.h"

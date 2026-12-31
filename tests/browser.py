@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 import os,sys,requests
 from pathlib import Path
 sample=Path(sys.argv[1])
-url=os.environ.get('SALT_URL','http://127.0.0.1:7860')
+url=os.environ.get('NOVAASR_URL','http://127.0.0.1:7860')
 assert requests.post(url+'/api/transcribe',data=b'x').status_code==400
 assert requests.get(url+'/health').json()['ok']
 with sync_playwright() as w:

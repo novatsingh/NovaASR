@@ -32,7 +32,7 @@ static void stream15(void){
 }
 int ENTRY(int argc,PathChar **argv){
  if(argc==2&&SAME(argv[1],"--version")){
-  printf("NovaASR 1.5.0 | SALT 0.13.0 | %s\n",ON_GPU?"CUDA sm89/sm90":"CPU AVX2");return 0;
+  printf("NovaASR 1.5.0 | %s\n",ON_GPU?"CUDA sm89/sm90":"CPU AVX2");return 0;
  }
  if(argc!=3){
   fprintf(stderr,"NovaASR 1.5.0 | English ASR\nUsage: novaasr novaasr-q8.bin INPUT.wav (or .mp3)\n       novaasr novaasr-q8.bin --worker\nUTF-8 text on stdout. Diagnostics on stderr.\n");return argc==1?0:2;

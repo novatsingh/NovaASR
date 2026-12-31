@@ -1,6 +1,6 @@
 # NovaASR 1.5.0 · Leaderboard Edition
 
-Native English speech recognition for Windows and Linux x86-64. NovaASR uses a compact FUTO ACFT Whisper Base.en checkpoint. SALT 0.13.0 plans the work and handles segmentation and token decisions. C runs the CPU path and dispatches 20 CUDA kernels. The standalone transcriber works offline without a Python interpreter or CTranslate2.
+Native English speech recognition for Windows and Linux x86-64. NovaASR uses a compact FUTO ACFT Whisper Base.en checkpoint. The native engine segments audio, batches inference and selects tokens. The C runtime supports CPU inference and dispatches 20 custom CUDA kernels. The standalone transcriber works offline without a Python interpreter or CTranslate2.
 
 [Weights](https://huggingface.co/novatsingh9/NovaASR-Base-EN) · [Local demo](#host-the-demo) · [Local measurements](docs/RESULTS.md) · [Submission guide](leaderboard/README.md)
 
@@ -38,7 +38,7 @@ sh tests/native.sh /path/to/novaasr-q8.bin
 python3 tests/smoke.py /path/to/novaasr-q8.bin --sample speech.wav
 ```
 
-Use a recent GCC on Linux (tested with GCC 12 or newer). The optional smoke test uses NumPy. For its speech check use a 16 kHz mono WAV with at least 18 seconds of distinct speech. The SALT source and generated C are both included. Set `SALTC` to the path to SALT 0.13.0's salt.py before building to recheck and reproduce src/engine.h. The compiler is a build tool. The binary includes the generated code. Run CPU, CUDA and Windows builds sequentially.
+Use a recent GCC on Linux (tested with GCC 12 or newer). The optional smoke test uses NumPy. For its speech check use a 16 kHz mono WAV with at least 18 seconds of distinct speech. The generated C header is included at `src/engine.h`. The build needs no separate code generator. Run CPU, CUDA and Windows builds sequentially.
 
 The CUDA translation unit and embedded images are included. To regenerate and audit the images using NVIDIA CUDA 12.6 NVRTC, install the Linux cuda_nvrtc, cuda_runtime and cuda_nvcc wheel directories side by side, then run the following from the repository root.
 
@@ -50,7 +50,7 @@ sh build.sh cuda
 
 ## What changed
 
-* A persistent worker accepts independent PCM recordings. The SALT planner guards the boundaries, groups equal context sizes and restores input order. An empty result stays attached to its original clip.
+* A persistent worker accepts independent PCM recordings. The planner guards the boundaries, groups equal context sizes and restores input order. An empty result stays attached to its original clip.
 * The classifier and decoder see no reference, dataset ID, user vocabulary or earlier clip text. The decoder can explore alternative tokens and recheck weak segments. There is a single ASR checkpoint and a small pre-existing coverage estimator. Training and new weight updates were omitted.
 * The leaderboard path deliberately excludes the private arena, sample, spelling edits, vocabulary hints, cross-recording priors, competitor engines and review voting. The CLI prints raw output. Prior arena timings are not directly comparable.
 * The model file is separate from the executables. Its SHA-256 is `a7547163b706ce8535683efa7ed765bf3013052cfeaee57ed7b609bef9c2bbb3`. Use only the published, verified checkpoint.

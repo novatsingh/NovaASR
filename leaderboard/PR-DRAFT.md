@@ -2,7 +2,7 @@
 
 Draft for maintainers. The local measurements below are preliminary. Complete the current checklist and attach eligible standardized results before submission.
 
-NovaASR is an English native runtime built with SALT 0.13.0, C and custom CUDA kernels for a quantized FUTO ACFT Whisper Base.en checkpoint. There is one transformer recognizer, a small coverage estimator, bounded alternate token exploration and conditional re-decoding of split segments. No other recognizer's predictions or evaluation-specific prompts are used. Please flag this decoding strategy according to your multiple-pass policy.
+NovaASR is an English native runtime built with C and custom CUDA kernels for a quantized FUTO ACFT Whisper Base.en checkpoint. There is one transformer recognizer, a small coverage estimator, bounded alternate token exploration and conditional re-decoding of split segments. No other recognizer's predictions or evaluation-specific prompts are used. Please flag this decoding strategy according to your multiple-pass policy.
 
 The Hub ID is `novatsingh9/NovaASR-Base-EN`. Weights are Apache 2.0. One language, six encoder and six decoder layers, 72.24 million retained logical tensor elements, separate 19,968-weight coverage estimator and 0.07704644 GB checkpoint. See the model card for parameter counting and training disclosure.
 

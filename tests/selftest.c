@@ -1,4 +1,4 @@
-#define main salt_test_main
+#define main novaasr_test_main
 #include "engine.h"
 #undef main
 #include <assert.h>

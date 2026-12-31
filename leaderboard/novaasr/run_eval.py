@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 from huggingface_hub import hf_hub_download
 from normalizer import data_utils, entity_audio, voice_code_bench, eval_utils
-from salt_runtime import Engine
+from novaasr_runtime import Engine
 
 HASH='a7547163b706ce8535683efa7ed765bf3013052cfeaee57ed7b609bef9c2bbb3'
 def verify(p):

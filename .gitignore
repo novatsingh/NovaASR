@@ -12,3 +12,11 @@ __pycache__/
 .cache/
 results/
 job-logs/
+# Keep local development inputs out of the public source tree.
+private-source/
+*.flac
+*.m4a
+*.aac
+*.pcm
+*.srt
+*.vtt

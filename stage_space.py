@@ -13,7 +13,7 @@ def stage(model,dst):
     shutil.copytree(root/'licenses',dst/'licenses')
     (dst/'src').mkdir()
     for f in (root/'src').iterdir():
-        if f.suffix in ('.c','.h','.salt') and f.name not in ('nvbuild.c','cuda_blobs.h'):
+        if f.suffix in ('.c','.h') and f.name not in ('nvbuild.c','cuda_blobs.h'):
             shutil.copy2(f,dst/'src'/f.name)
     shutil.copy2(model,dst/'novaasr-q8.bin')
     (dst/'.gitattributes').write_text('*.bin filter=lfs diff=lfs merge=lfs -text\n')

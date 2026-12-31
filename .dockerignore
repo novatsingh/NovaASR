@@ -5,3 +5,10 @@
 !leaderboard/
 !leaderboard/novaasr/
 !leaderboard/novaasr/*.py
+# Keep local archives, weights and recordings outside the evaluation image.
+**/*.zip
+**/*.bin
+**/*.wav
+**/*.mp3
+**/*.flac
+**/.env*

@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 g=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(g/'leaderboard'/'novaasr'))
-from salt_runtime import Engine, pcm
+from novaasr_runtime import Engine, pcm
 p=argparse.ArgumentParser()
 p.add_argument('weights',type=Path);p.add_argument('--exe',type=Path,default=g/'build'/'novaasr')
 p.add_argument('--sample',type=Path,help='Optional 16 kHz mono PCM16 speech')

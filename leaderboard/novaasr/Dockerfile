@@ -9,7 +9,7 @@ RUN sh build.sh cuda && sh build.sh cpu
 FROM ${BASE}
 WORKDIR /app
 COPY --from=native /build/build/novaasr* /opt/novaasr/
-COPY leaderboard/novaasr/run_eval.py leaderboard/novaasr/salt_runtime.py ./
+COPY leaderboard/novaasr/run_eval.py leaderboard/novaasr/novaasr_runtime.py ./
 ENV PYTHONPATH=/app
 RUN python -c "from normalizer import data_utils,entity_audio,voice_code_bench; from huggingface_hub import hf_hub_download"
 ENTRYPOINT []

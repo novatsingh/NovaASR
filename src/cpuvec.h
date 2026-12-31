@@ -1,10 +1,10 @@
-// Host path for the comparison app. SALT 0.13 supplies schedule(), with
+// Host path for the comparison app. NovaASR supplies schedule(), with
 // Win32 thread pool work items on Windows and a pthread team on Linux.
-// A BLAS call is never nested inside the SALT range dispatch.
-#if defined(PORTABLE) && !defined(SALT_OMP) && !defined(TRAINING)
+// A BLAS call is never nested inside the NovaASR range dispatch.
+#if defined(PORTABLE) && !defined(NOVAASR_OMP) && !defined(TRAINING)
 #define ASR_POOL
 #endif
-#if defined(ASR_POOL) && defined(__AVX2__) && defined(__FMA__) && !defined(SALT_SCALAR_MATH)
+#if defined(ASR_POOL) && defined(__AVX2__) && defined(__FMA__) && !defined(NOVAASR_SCALAR_MATH)
 #define ASR_AVX
 #define VV(x) _mm256_set1_ps(x)
 static inline __m256 exp_neg8(__m256 x){
