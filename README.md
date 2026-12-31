@@ -1,7 +1,5 @@
 # NovaASR 1.5.0 · Leaderboard Edition
 
-NovaASR was previously named SaltASR. Version 1.5 preserves the same checkpoint and recognition logic.
-
 Native English speech recognition for Windows and Linux x86-64. NovaASR uses a compact FUTO ACFT Whisper Base.en checkpoint. SALT 0.13.0 plans the work and handles segmentation and token decisions. C runs the CPU path and dispatches 20 CUDA kernels. The standalone transcriber works offline without a Python interpreter or CTranslate2.
 
 [Weights](https://huggingface.co/novatsingh9/NovaASR-Base-EN) · [Local demo](#host-the-demo) · [Local measurements](docs/RESULTS.md) · [Submission guide](leaderboard/README.md)

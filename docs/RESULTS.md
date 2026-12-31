@@ -1,7 +1,5 @@
 # NovaASR 1.5 · Test report
 
-We ran these tests under the original SaltASR 1.5 name and kept the same model and recognition logic for NovaASR.
-
 These are local CPU measurements on public Open ASR data. The results cover 3,305 clips and 9.45 hours of benchmark audio. They include two versions of the URGENT speech, so this duration should not be interpreted as unique speech. No leaderboard rank or GPU measurement is claimed.
 
 [Interactive report](Benchmarks.html) · [CSV](results.csv) · [JSON](results.json)
