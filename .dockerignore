@@ -1,0 +1,7 @@
+*
+!src/
+!src/**
+!build.sh
+!leaderboard/
+!leaderboard/novaasr/
+!leaderboard/novaasr/*.py

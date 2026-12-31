@@ -1,0 +1,92 @@
+<!doctype html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NovaASR · Speech to text</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f7f1;color:#132721;margin:0;font:16px/1.55 system-ui,sans-serif}main{max-width:950px;margin:auto;padding:0 28px 42px}header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{height:85px;border-bottom:1px solid #c7cec3}header strong{font-size:23px;letter-spacing:-1px;display:flex;align-items:center;gap:10px}svg{display:block}.meta,small,.stat{font:12px/1.6 ui-monospace,monospace;color:#50635c}.meta{text-transform:uppercase;letter-spacing:1.4px}
+h1{font:normal clamp(38px,6.6vw,66px)/1.06 Georgia,serif;letter-spacing:-.05em;margin:46px 0 15px}p{margin:8px 0;color:#52615b}
+section{background:#fff;border:1px solid #cdd4c7;border-radius:17px;margin:27px 0 17px;overflow:hidden}#drop{display:block;padding:24px 26px;cursor:pointer;background:#e6eddf;outline-offset:-4px}
+#drop.active{background:#cfebcd}#name{font-size:18px;letter-spacing:-.5px;overflow-wrap:anywhere}canvas{display:block;width:100%;height:76px;margin:14px 0 8px}
+audio{width:100%;height:34px}button,.browse{font:600 14px system-ui;cursor:pointer;background:#fff;color:#1a382d;border:1px solid #b4c3b6;border-radius:9px;padding:11px 17px}
+button:hover,.browse:hover{border-color:#2d604e}button:disabled{opacity:.45;cursor:default}#go{background:#114c39;color:white;padding:13px 25px;border:0}
+.actions{padding:18px 26px}#status{flex:1;min-width:180px;font-size:14px}#out{padding:24px 26px;margin:0}h2{font-size:18px;margin:0;letter-spacing:-.6px}textarea{resize:vertical;border:0;background:#fff;width:100%;min-height:140px;font:18px/1.7 system-ui;margin:12px 0;color:inherit}
+#out .line+textarea{border-top:1px solid #e7ebe6;padding-top:18px}.stat{margin-top:6px}footer{padding:20px 0;color:#66736d;font-size:13px}a{color:inherit}#clear{background:transparent;border:0;text-decoration:underline;padding:8px}#help{font-size:14px;max-width:680px}
+@media(max-width:570px){main{padding:0 14px 30px}header{height:auto;padding:16px 0}.meta{font-size:10px;letter-spacing:1px}#drop,#out,.actions{padding:16px}h1{margin-top:32px}.browse{font-size:13px}#go{width:100%}textarea{font-size:16px}}
+</style>
+<main>
+<header><strong><svg aria-hidden="true" viewBox="0 0 40 40" width="36" height="36"><rect width="40" height="40" rx="11" fill="#124b38"/><path d="M8 18v5m6-11v16m6-21v26m6-19v12m6-9v6" stroke="#d1f894" stroke-width="3.2" stroke-linecap="round"/></svg>NovaASR</strong><span class="meta">1.5.0 &nbsp; / &nbsp; English &nbsp; / &nbsp; CPU</span></header>
+<h1>Turn speech into text.</h1><p>Choose an English recording up to five minutes long. Review and edit the transcript below.</p>
+<section><input id="file" type="file" accept="audio/*,.mp3,.wav" hidden><div id="drop" tabindex="0" role="button" aria-label="Choose an audio file">
+<div class="line"><strong id="name">Drop an audio file here</strong><span class="browse">Choose audio</span></div>
+<canvas aria-hidden="true" id="wave"></canvas>
+<small id="info">MP3, WAV or another format your browser can play · Up to 30 MB</small>
+</div>
+<audio id="player" hidden controls></audio>
+<div class="line actions"><div role="status" id="status">Select a file to preview it.</div><button id="go" disabled>Transcribe</button></div></section>
+<section id="out"><div class="line"><h2>Transcript</h2><div><button id="copy" disabled>Copy</button> <button id="save" disabled>Save TXT</button></div></div><textarea id="text" aria-label="Editable transcript" placeholder="Your transcript will appear here." spellcheck="false"></textarea><div class="stat" id="stat">0 words</div></section>
+<div class="line"><p id="help">Transcribe sends audio to this server. The app processes it in memory. Use the offline build for private recordings.</p><button id="clear">Clear</button></div>
+<footer><span>Built with SALT 0.13 · FUTO ACFT Whisper Base.en</span><a href="https://huggingface.co/novatsingh9/NovaASR-Base-EN" target="_blank" rel="noopener">Model card ↗</a></footer>
+</main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+let audio=null,url=null,rev=0,timing='',sending=false
+function draw(){
+ const c=$('wave'),w=c.width=Math.max(200,c.clientWidth*2),h=c.height=150,g=c.getContext('2d')
+ const n=Math.floor(w/9),step=audio?Math.max(1,Math.floor(audio.length/n)):0
+ for(let i=0;i<n;i++){
+  let v=0
+  if(audio){for(let j=i*step;j<Math.min(audio.length,(i+1)*step);j+=4)v=Math.max(v,Math.abs(audio[j])/32768)}
+  const bar=Math.max(5,Math.sqrt(v)*h)
+  g.fillStyle=audio?'#166346':'#90aa90';g.fillRect(i*9,(h-bar)/2,5,bar)
+ }
+}
+function words(){
+ let v=$('text').value.trim(),n=v?v.split(/\s+/).length:0
+ $('stat').textContent=n+' words'+timing
+ $('copy').disabled=$('save').disabled=!v
+}
+function reset(){
+ rev++;audio=null;timing='';$('player').pause();$('player').hidden=true;$('player').removeAttribute('src')
+ if(url)URL.revokeObjectURL(url);url=null
+ $('go').disabled=true;$('name').textContent='Drop an audio file here';$('text').value='';$('file').value=''
+ $('info').textContent='MP3, WAV or another format your browser can play · Up to 30 MB'
+ $('status').textContent='Select a file to preview it.';draw();words()
+}
+async function choose(f){
+ if(!f||sending)return
+ reset();const r=rev
+ $('status').textContent='Reading audio…'
+ try{
+ if(f.size>30000000)throw Error('Choose a file below 30 MB.')
+ const ctx=new OfflineAudioContext(1,1,16000),buffer=await ctx.decodeAudioData(await f.arrayBuffer())
+ if(rev!==r)return
+ if(buffer.duration>300||buffer.duration<.1)throw Error('Choose between 0.1 seconds and 5 minutes.')
+ const mix=new Float32Array(buffer.length)
+ for(let j=0;j<buffer.numberOfChannels;j++){let ch=buffer.getChannelData(j);for(let k=0;k<mix.length;k++)mix[k]+=ch[k]/buffer.numberOfChannels}
+ audio=Int16Array.from(mix,x=>Math.min(32767,Math.max(-32768,Math.round(32768*x))))
+ url=URL.createObjectURL(f);$('player').src=url;$('player').hidden=false
+ $('info').textContent=buffer.duration.toFixed(1)+' seconds · 16 kHz mono preview mix'
+ $('name').textContent=f.name;$('status').textContent='Ready to transcribe.';$('go').disabled=false;draw()
+ }catch(e){if(r===rev)$('status').textContent=e.name==='Error'?e.message:'Could not decode this file. Try MP3 or WAV.'}
+}
+$('drop').onclick=()=>$('file').click()
+$('drop').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();$('file').click()}}
+$('file').onchange=e=>choose(e.target.files[0])
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('active')}
+$('drop').ondragleave=()=>$('drop').classList.remove('active')
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('active');choose(e.dataTransfer.files[0])}
+$('go').onclick=async()=>{
+ if(!audio||sending)return
+ $('go').disabled=$('clear').disabled=sending=true;$('status').textContent='Transcribing on CPU…'
+ try{
+ const r=await fetch('./api/transcribe',{method:'POST',body:audio,headers:{'Content-Type':'application/octet-stream'}})
+ const j=await r.json();if(!r.ok)throw Error(j.error||'Retry shortly.')
+ $('text').value=j.text;timing=' · '+j.seconds.toFixed(2)+' s including model load · '+(j.duration/j.seconds).toFixed(1)+'× real time'
+ $('status').textContent=j.text?'Done. Check names and numbers.':'No speech detected.';words()
+ }catch(e){$('status').textContent=e.message}
+ finally{$('go').disabled=$('clear').disabled=sending=false}
+}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('text').value);$('status').textContent='Transcript copied.'}catch{$('text').select();$('status').textContent='Press Ctrl+C or ⌘C to copy.'}}
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$ ('text').value],{type:'text/plain'}));a.download='NovaASR.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$('text').oninput=words;$('clear').onclick=reset;window.onresize=draw;draw()
+</script></html>

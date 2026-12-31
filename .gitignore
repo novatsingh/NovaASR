@@ -1,0 +1,14 @@
+build/
+__pycache__/
+*.pyc
+*.bin
+*.exe
+*.wav
+*.mp3
+*.jsonl
+*.parquet
+.env
+.env.*
+.cache/
+results/
+job-logs/

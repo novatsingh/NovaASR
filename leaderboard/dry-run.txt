@@ -1,0 +1,11 @@
+ami_cleaned test hf-audio/open-asr-leaderboard de79e57adf9983993bcc72586d7313460825f5eb batch=64
+gigaspeech_cleaned test hf-audio/open-asr-leaderboard de79e57adf9983993bcc72586d7313460825f5eb batch=64
+voxpopuli_cleaned_aa test hf-audio/open-asr-leaderboard de79e57adf9983993bcc72586d7313460825f5eb batch=64
+earnings22_cleaned_aa_chunked test ArtificialAnalysis/Earnings22-Cleaned-AA-chunked 27f7d0056d593231974a752ce03c1e965da69b3f batch=64
+spgispeech test hf-audio/open-asr-leaderboard de79e57adf9983993bcc72586d7313460825f5eb batch=64
+urgent2024 test hf-audio/open-asr-leaderboard de79e57adf9983993bcc72586d7313460825f5eb batch=64
+urgent2024_clean test hf-audio/open-asr-leaderboard de79e57adf9983993bcc72586d7313460825f5eb batch=64
+monsoon_en_in test VoiceArena/Monsoon_en_IN_test bc1da7b42ef6e2853123c97bf6d22067e4802d11 batch=64
+voice_code_bench test besimple-ai/voice-code-bench bef2824f83ef1c796f3e79731a3b0741708730df batch=16
+voicearena_entity test VoiceArena/Entity_ASR_Dataset 7f6d570ae8d1650b6d4c68839416d6ec77711841 batch=64
+Dry run only. No jobs submitted.
